@@ -1,0 +1,10 @@
+{
+  "name": "amer-karim-salt-hydrolysis",
+  "version": "1.0.0",
+  "description": "Salt hydrolysis in Arabic: why a salt solution is neutral, acidic or basic, the hydrolysis constant and degree, the pH of the salt solution, and what dilution does",
+  "main": "lib.js",
+  "scripts": { "test": "node --test" },
+  "keywords": ["chemistry", "hydrolysis", "salts", "ph", "arabic", "thanawiya"],
+  "author": "Amer Karim",
+  "license": "MIT"
+}
