@@ -67,7 +67,7 @@
   <section class="card">
     <h2>١. نوع محلول الملح</h2>
     <p class="formula ltr">strong + strong &rarr; neutral , weak acid salt &rarr; basic , weak base salt &rarr; acidic</p>
-    <p class="hint">اختار الملح، والصفحة بتقول المحلول متعادل ولا حمضي ولا قلوي، وليه.</p>
+    <p class="hint">اختر الملح لمعرفة نوع المحلول والسبب. لأسيتات الأمونيوم تُستخدم قيمتا Ka و Kb من القسم التالي.</p>
     <div class="row">
       <span class="field"><label for="saltSel">الملح</label><select id="saltSel"></select></span>
     </div>
@@ -81,8 +81,8 @@
 
   <section class="card">
     <h2>٢. ثابت التحلل و pH</h2>
-    <p class="formula ltr">Kh = Kw / Ka ,  h = &radic;(Kh / c) ,  pH = 14 + log &radic;(Kh c)</p>
-    <p class="hint">التركيز بالمول/لتر، وثابت تفكك الحمض أو القاعدة. الأيون اللي بيتحلل هو اللي بيحدد إذا كان المحلول قلوي ولا حمضي.</p>
+    <p class="formula ltr">Kh = Kw / Ka (A⁻), Kh = Kw / Kb (BH⁺), h ≈ &radic;(Kh / c)</p>
+    <p class="hint">الحساب تقريبي عند 25 °C. يُستخدم Ka مع أسيتات الصوديوم، وKb مع كلوريد الأمونيوم. تُعرض الكربونات وأسيتات الأمونيوم للتصنيف فقط.</p>
     <div class="row">
       <span class="field"><label for="solSel">الملح</label><select id="solSel"></select></span>
       <span class="field"><label for="conc">التركيز (mol/L)</label><input type="number" id="conc" value="0.1" step="0.01" min="0"></span>
@@ -123,7 +123,7 @@
   كل الأرقام من <span class="ltr">lib.js</span>، نفس الملف اللي الاختبارات بتشتغل عليه · مشروع من <b>عامر كريم</b> · <span class="ltr">MIT</span>
 </footer>
 
-<script src="lib.js?v=20261212"></script>
+<script src="lib.js?v=20261212c"></script>
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }
@@ -158,7 +158,13 @@
       $('typeOut').textContent = r.typeAr;
       $('formOut').textContent = r.formula;
       $('pairOut').textContent = r.acidName + ' + ' + r.baseName;
-      good('msg1', r.reason);
+      if (r.type === 'compare') {
+        var type = Hydrolysis.solutionType(r.id, Number($('ka').value), Number($('kb').value));
+        $('typeOut').textContent = {acidic:'حمضي', basic:'قلوي', neutral:'متعادل'}[type];
+        good('msg1', 'إذا كان Ka أكبر فالمحلول حمضي، وإذا كان Kb أكبر فالمحلول قلوي. عند تساويهما يكون المحلول متعادلًا في هذا النموذج.');
+      } else {
+        good('msg1', r.reason);
+      }
     } catch (e) { bad(['typeOut', 'formOut', 'pairOut'], 'msg1', e); }
   }
 

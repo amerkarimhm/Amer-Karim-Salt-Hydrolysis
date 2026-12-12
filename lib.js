@@ -67,11 +67,12 @@
   // Kh = Kw / Ka for the salt of a weak acid, Kw / Kb for the salt of a weak base
   function kh(k, Kw) {
     positive(k, 'ثابت التفكك', 'ثابت التفكك لازم يكون أكبر من صفر');
-    var w = Kw === undefined ? KW : positive(Kw, 'حاصل الإذابة', 'حاصل الإذابة لازم يكون أكبر من صفر');
+    var w = Kw === undefined ? KW : positive(Kw, 'حاصل الضرب الأيوني للماء', 'حاصل الضرب الأيوني للماء لازم يكون أكبر من صفر');
     return w / k;
   }
 
-  function resolveType(s, Ka, Kb) {
+  function solutionType(id, Ka, Kb) {
+    var s = find(id);
     if (s.acid === 'strong' && s.base === 'strong') return 'neutral';
     if (s.acid === 'weak' && s.base === 'strong') return 'basic';
     if (s.acid === 'strong' && s.base === 'weak') return 'acidic';
@@ -87,8 +88,14 @@
     opts = opts || {};
     var s = find(opts.id);
     var c = positive(opts.c, 'التركيز', 'التركيز لازم يكون أكبر من صفر');
-    var Kw = opts.Kw === undefined ? KW : positive(opts.Kw, 'حاصل الإذابة', 'حاصل الإذابة لازم يكون أكبر من صفر');
-    var type = resolveType(s, opts.Ka, opts.Kb);
+    var Kw = opts.Kw === undefined ? KW : positive(opts.Kw, 'حاصل الضرب الأيوني للماء', 'حاصل الضرب الأيوني للماء لازم يكون أكبر من صفر');
+    var type = solutionType(s.id, opts.Ka, opts.Kb);
+    if (s.acid === 'weak' && s.base === 'weak') {
+      throw new Error('لهذا الملح، استخدم مقارنة Ka و Kb لتحديد نوع المحلول فقط. حساب درجة التحلل يحتاج نموذجًا مختلفًا.');
+    }
+    if (s.id === 'carbonate') {
+      throw new Error('الكربونات تظهر في التصنيف فقط. حسابها يتطلب التعامل مع أكثر من اتزان.');
+    }
     var out = { id: s.id, ar: s.ar, formula: s.formula, type: type, typeAr: TYPE_AR[type], concentration: c };
     if (type === 'neutral') {
       out.Kh = 0;
@@ -109,6 +116,9 @@
     out.degree = Math.sqrt(Kh / c);
     out.ion = type === 'basic' ? 'OH' : 'H';
     out.ionConc = Math.sqrt(Kh * c);
+    if (!Number.isFinite(out.ionConc) || out.degree > 0.05 || out.ionConc < 10 * Math.sqrt(Kw)) {
+      throw new Error('لا يصلح التقريب لهذه القيم: يجب ألا تتجاوز درجة التحلل 5%، وأن يكون تركيز الأيون الناتج 10 أمثال تركيزه في الماء النقي على الأقل.');
+    }
     out.checkIonConc = out.degree * c;
     if (type === 'basic') {
       out.pOH = -Math.log10(out.ionConc);
@@ -127,14 +137,15 @@
     if (c2 >= c1) throw new Error('التخفيف لازم يكون لتركيز أقل من الأول');
     var first = saltSolution({ id: opts.id, c: c1, Ka: opts.Ka, Kb: opts.Kb, Kw: opts.Kw });
     var second = saltSolution({ id: opts.id, c: c2, Ka: opts.Ka, Kb: opts.Kb, Kw: opts.Kw });
+    var neutralPH = -Math.log10(Math.sqrt(opts.Kw === undefined ? KW : opts.Kw));
     return {
       first: first,
       second: second,
       factor: c1 / c2,
       degreeRatio: first.degree === 0 ? 1 : second.degree / first.degree,
-      movesTowardSeven: Math.abs(second.pH - 7) < Math.abs(first.pH - 7)
+      movesTowardSeven: Math.abs(second.pH - neutralPH) < Math.abs(first.pH - neutralPH)
     };
   }
 
-  return { list: list, classify: classify, kh: kh, saltSolution: saltSolution, dilute: dilute };
+  return { list: list, classify: classify, solutionType: solutionType, kh: kh, saltSolution: saltSolution, dilute: dilute };
 }));

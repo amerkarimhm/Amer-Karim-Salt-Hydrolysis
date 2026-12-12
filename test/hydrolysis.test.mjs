@@ -30,9 +30,11 @@ test('the salt of a weak base is acidic', () => {
 
 test('both weak leaves the stronger side to decide', () => {
   assert.equal(H.classify('nh4acetate').type, 'compare');
-  assert.equal(H.saltSolution({ id: 'nh4acetate', c: 0.1, Ka: 1.8e-5, Kb: 1.8e-5 }).type, 'neutral');
-  assert.equal(H.saltSolution({ id: 'nh4acetate', c: 0.1, Ka: 1.8e-5, Kb: 1.8e-4 }).type, 'basic');
-  assert.equal(H.saltSolution({ id: 'nh4acetate', c: 0.1, Ka: 1.8e-4, Kb: 1.8e-5 }).type, 'acidic');
+  assert.equal(H.solutionType('nh4acetate', 1.8e-5, 1.8e-5), 'neutral');
+  assert.equal(H.solutionType('nh4acetate', 1.8e-5, 1.8e-4), 'basic');
+  assert.equal(H.solutionType('nh4acetate', 1.8e-4, 1.8e-5), 'acidic');
+  assert.throws(() => H.saltSolution({ id: 'nh4acetate', c: 0.1, Ka: 1.8e-5, Kb: 1.8e-4 }), /نموذجًا مختلفًا/);
+  assert.throws(() => H.saltSolution({ id: 'nh4acetate', c: 0.1, Ka: 1.8e-5, Kb: 1.8e-5 }), /نموذجًا مختلفًا/);
 });
 
 test('the hydrolysis constant is Kw over Ka for a basic salt', () => {
@@ -60,10 +62,16 @@ test('the pH of ammonium chloride mirrors it on the acid side', () => {
   assert.ok(r.pH < 7);
 });
 
-test('a carbonate solution is strongly basic', () => {
-  const r = H.saltSolution({ id: 'carbonate', c: 0.1, Ka: 4.7e-11 });
-  near(r.pH, 11.663951071032141);
-  assert.ok(r.pH > 11);
+test('carbonate is only classified and never solved with the one-ion model', () => {
+  assert.equal(H.classify('carbonate').type, 'basic');
+  assert.throws(() => H.saltSolution({ id: 'carbonate', c: 0.1, Ka: 4.7e-11 }), /أكثر من اتزان/);
+});
+
+test('approximation rejects water-dominated solutions and excessive hydrolysis', () => {
+  assert.throws(() => H.saltSolution({ id: 'acetate', c: 1e-12, Ka: 1.8e-5 }), /لا يصلح التقريب/);
+  assert.throws(() => H.saltSolution({ id: 'acetate', c: 0.0001, Ka: 1.8e-5 }), /لا يصلح التقريب/);
+  assert.throws(() => H.saltSolution({ id: 'ammonium', c: 0.1, Kb: 1e-12 }), /لا يصلح التقريب/);
+  assert.throws(() => H.dilute({ id: 'acetate', c1: 0.1, c2: 1e-12, Ka: 1.8e-5 }), /لا يصلح التقريب/);
 });
 
 test('a neutral salt hydrolyses not at all', () => {

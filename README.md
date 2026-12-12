@@ -13,12 +13,18 @@ tests cannot drift apart.
   sodium acetate, sodium carbonate, ammonium chloride and ammonium acetate). A salt of a strong acid and
   a strong base does not hydrolyse, a salt of a weak acid is basic, a salt of a weak base is acidic, and
   a salt of two weak parents is decided by whichever constant is larger. Each answer comes with the
-  reason in Arabic and the acid and base the salt came from.
+  reason in Arabic and the acid and base the salt came from. Sodium carbonate and ammonium acetate are classification-only examples.
 - **The hydrolysis constant** `Kh = Kw / Ka` for the salt of a weak acid and `Kw / Kb` for the salt of a
   weak base, with `Kw` taken as `1e-14` unless another value is passed.
-- **The degree of hydrolysis** `h = sqrt(Kh / c)`, the ion concentration `sqrt(Kh c)` and the pH that
+- **The approximate degree of hydrolysis** `h ≈ sqrt(Kh / c)`, the ion concentration `sqrt(Kh c)` and the pH that
   follows from it: `pH = 14 + log sqrt(Kh c)` on the basic side and `pH = -log sqrt(Kh c)` on the acidic
-  side. A neutral salt hydrolyses not at all and stays at pH 7 whatever its concentration.
+  side, at 25 °C. A salt of a strong acid and strong base is treated as neutral. For sodium acetate and
+  ammonium chloride, the tool only reports numbers when the estimated hydrolysis fraction is at most 5%
+  and the estimated ion concentration is at least ten times the pure-water concentration. These are
+  guardrails for the approximation, not a full equilibrium or activity-coefficient model. The same
+  checks apply at both concentrations for dilution.
+
+Reference: [OpenStax Chemistry 2e, 14.4 Hydrolysis of Salts](https://openstax.org/books/chemistry-2e/pages/14-4-hydrolysis-of-salts).
 - **Dilution**: the same salt at two concentrations, showing the degree of hydrolysis rising by the
   square root of the dilution factor while the pH moves toward 7 rather than away from it.
 - Refusals: a salt outside the table, a concentration or a constant of zero, a missing constant, text
