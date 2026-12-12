@@ -92,7 +92,7 @@
     <div class="out four">
       <div class="cell"><div class="k">ثابت التحلل Kh</div><div class="v" id="khOut">-</div></div>
       <div class="cell"><div class="k">درجة التحلل</div><div class="v" id="degOut">-</div></div>
-      <div class="cell"><div class="k">الأيون الناتج وتركيزه</div><div class="v" id="ionOut">-</div></div>
+      <div class="cell"><div class="k">الأيون الناتج (mol/L)</div><div class="v" id="ionOut">-</div></div>
       <div class="cell"><div class="k">pH المحلول</div><div class="v" id="phOut">-</div></div>
     </div>
     <div class="msg" id="msg2"></div>
@@ -172,12 +172,12 @@
       });
       $('khOut').innerHTML = r.Kh === 0 ? '0' : '<b>' + fmt(r.Kh) + '</b>';
       $('degOut').innerHTML = pct(r.degree);
-      $('ionOut').textContent = r.ion === null ? '—' : (r.ion === 'OH' ? 'OH⁻' : 'H⁺') + ' ' + iso(fmt(r.ionConc) + ' mol/L');
+      $('ionOut').textContent = r.ion === null ? '—' : (r.ion === 'OH' ? 'OH⁻' : 'H⁺') + ' ' + fmt(r.ionConc);
       $('phOut').innerHTML = '<b>' + fmt(r.pH) + '</b>';
       if (r.type === 'neutral') {
         good('msg2', 'محلول ' + r.ar + ' متعادل لأن الحمض والقاعدة الاتنين أقوياء، فمفيش تحلل و pH = 7.');
       } else {
-        good('msg2', 'محلول ' + r.ar + ' ' + r.typeAr + '، وثابت التحلل ' + iso(fmt(r.Kh)) + ' ودرجة التحلل ' + iso(fmt(r.degree * 100) + ' %') + '، فـ pH = ' + iso(fmt(r.pH)) + '.');
+        good('msg2', 'محلول ' + r.ar + ' ' + r.typeAr + '، وثابت التحلل ' + iso(fmt(r.Kh)) + ' ودرجة التحلل ' + iso(fmt(r.degree * 100) + ' %') + '، فـ ' + iso('pH = ' + fmt(r.pH)) + '.');
       }
     } catch (e) { bad(['khOut', 'degOut', 'ionOut', 'phOut'], 'msg2', e); }
   }
@@ -198,7 +198,7 @@
       if (q.first.type === 'neutral') {
         good('msg3', 'الملح ده متعادل، فالتخفيف مابيغيّرش الـ pH ولا بيظهر تحلل.');
       } else {
-        good('msg3', 'التخفيف ' + iso(fmt(q.factor) + ' مرات') + ' زوّد درجة التحلل ' + iso(fmt(q.degreeRatio) + ' مرة') + '، والـ pH اتحرك من ' + iso(fmt(q.first.pH)) + ' لـ ' + iso(fmt(q.second.pH)) + (q.movesTowardSeven ? ' أي قرب من 7.' : '.'));
+        good('msg3', 'التخفيف ' + iso(fmt(q.factor) + ' مرات') + ' زوّد درجة التحلل ' + iso(fmt(q.degreeRatio) + ' مرة') + '، و ' + iso('pH') + ' اتحرك من ' + iso(fmt(q.first.pH)) + ' لـ ' + iso(fmt(q.second.pH)) + (q.movesTowardSeven ? ' أي قرب من 7.' : '.'));
       }
     } catch (e) { bad(['d1Out', 'd2Out', 'p1Out', 'p2Out'], 'msg3', e); }
   }
